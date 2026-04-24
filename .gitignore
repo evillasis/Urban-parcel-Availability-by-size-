@@ -7,3 +7,6 @@ config/zones.yaml
 outputs/
 *.log
 .DS_Store
+*.egg-info/
+dist/
+build/
