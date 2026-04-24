@@ -1,0 +1,30 @@
+{
+  "run_id": "bcn_eixample_example_synthetic",
+  "note": "Synthetic data generated to illustrate expected output format. Distributions are calibrated to Barcelona Eixample urban morphology (Cerd\u00e0 grid, ~113 m \u00d7 113 m blocks, dense row-house footprints). Replace with a live pipeline run when OSM Overpass access is available.",
+  "zone_id": "bcn_eixample_example",
+  "description": "Dense urban zone in Barcelona, Spain (methodology example)",
+  "centroid": {
+    "lat": 41.3918,
+    "lon": 2.165
+  },
+  "radius_m": 500,
+  "crs": "EPSG:3857",
+  "thresholds_m2": [
+    50,
+    100,
+    200,
+    500,
+    1000,
+    2000,
+    5000
+  ],
+  "coverage_stats": {
+    "n_buildings": 186,
+    "n_blocks": 20,
+    "building_footprint_m2": 48055.9,
+    "block_footprint_m2": 181135.9,
+    "buffer_area_m2": 785398.2,
+    "building_coverage_ratio": 0.0612,
+    "block_coverage_ratio": 0.2306
+  }
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+config/zones.yaml
+outputs/
+*.log
+.DS_Store
+*.egg-info/
+dist/
+build/
