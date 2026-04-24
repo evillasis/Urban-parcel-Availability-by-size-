@@ -1,0 +1,18 @@
+# Neutral example configuration. Real zones live in zones.yaml (gitignored).
+project_crs: EPSG:3857
+
+zones:
+  - id: bcn_eixample_example
+    description: Dense urban zone in Barcelona, Spain (methodology example)
+    centroid:
+      lat: 41.3918
+      lon: 2.1650
+    radius_m: 500
+
+sampling:
+  seed: 42
+  n_zones: 20
+  min_building_coverage: 0.25
+  buffer_radius_m: 500
+
+thresholds_m2: [50, 100, 200, 500, 1000, 2000, 5000]
