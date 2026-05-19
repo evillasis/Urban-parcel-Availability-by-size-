@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+
+# random/ is scratch space — keep the folder, ignore generated junk
+random/*
+!random/.gitkeep
+!random/README.md

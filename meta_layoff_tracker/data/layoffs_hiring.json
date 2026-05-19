@@ -1,0 +1,58 @@
+{
+  "company": "Meta Platforms, Inc.",
+  "currency": "headcount",
+  "note": "Illustrative dataset assembled from publicly reported figures. Numbers are approximate and editable. Replace with verified data from WARN/layoff filings and LinkedIn hiring trends before relying on output.",
+  "last_updated": "2026-05-19",
+  "divisions": [
+    {
+      "division": "Reality Labs",
+      "reported_layoffs": 1100,
+      "ai_openings": 420,
+      "other_openings": 90,
+      "sources": [
+        "Reported workforce reductions in AR/VR hardware and Oculus org",
+        "LinkedIn openings tagged AI/ML within Reality Labs"
+      ]
+    },
+    {
+      "division": "Recruiting",
+      "reported_layoffs": 600,
+      "ai_openings": 40,
+      "other_openings": 25,
+      "sources": [
+        "Recruiting org reductions following slower hiring pace",
+        "Limited AI-recruiting tooling roles still open"
+      ]
+    },
+    {
+      "division": "Sales",
+      "reported_layoffs": 480,
+      "ai_openings": 110,
+      "other_openings": 70,
+      "sources": [
+        "Global business / ad sales team reductions",
+        "AI-driven advertising and monetization roles open"
+      ]
+    },
+    {
+      "division": "Global Operations",
+      "reported_layoffs": 850,
+      "ai_openings": 130,
+      "other_openings": 60,
+      "sources": [
+        "Content / integrity / support operations reductions",
+        "AI safety and automation operations roles open"
+      ]
+    },
+    {
+      "division": "Facebook (Family of Apps)",
+      "reported_layoffs": 700,
+      "ai_openings": 540,
+      "other_openings": 150,
+      "sources": [
+        "Facebook app org restructuring",
+        "Heavy AI ranking / GenAI feature hiring on LinkedIn"
+      ]
+    }
+  ]
+}
