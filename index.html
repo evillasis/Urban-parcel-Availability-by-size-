@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#1f6feb" />
+  <title>Panini Stamp Swap</title>
+  <meta name="description" content="Track your Panini sticker collection and swap duplicates with friends using a shareable QR code." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f6feb'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>⚽ Panini Stamp Swap</h1>
+    <p class="tagline">Track your album. Share your QR. Swap your doubles.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="collection" role="tab">My Album</button>
+    <button class="tab" data-tab="share" role="tab">Share QR</button>
+    <button class="tab" data-tab="match" role="tab">Swap Match</button>
+  </nav>
+
+  <main>
+    <!-- ============ COLLECTION ============ -->
+    <section id="collection" class="panel active">
+      <div class="card setup">
+        <div class="field">
+          <label for="albumName">Your name / handle</label>
+          <input id="albumName" type="text" maxlength="40" placeholder="e.g. Alex" />
+        </div>
+        <div class="field">
+          <label for="albumTitle">Album</label>
+          <input id="albumTitle" type="text" maxlength="40" placeholder="e.g. World Cup 2026" />
+        </div>
+        <div class="field narrow">
+          <label for="albumTotal">Stickers in album</label>
+          <input id="albumTotal" type="number" min="1" max="2000" value="100" />
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="swatch s-need"></i> Need it</span>
+        <span><i class="swatch s-have"></i> Got it</span>
+        <span><i class="swatch s-swap"></i> Double (swap)</span>
+        <span class="hint">Tap a number to cycle its status.</span>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="toolbar">
+        <input id="jumpTo" type="number" min="1" placeholder="Jump to #" />
+        <button id="markAllNeed" class="btn ghost">Reset all to “Need”</button>
+      </div>
+
+      <div id="grid" class="grid" aria-label="Sticker grid"></div>
+    </section>
+
+    <!-- ============ SHARE ============ -->
+    <section id="share" class="panel">
+      <div class="card center">
+        <h2>Your swap QR</h2>
+        <p class="muted">Friends scan this (or open your link) to see what you can trade.</p>
+        <div id="qrWrap" class="qr-wrap"></div>
+        <p class="qr-meta" id="qrMeta"></p>
+        <div class="share-actions">
+          <button id="copyLink" class="btn">Copy share link</button>
+          <button id="downloadQr" class="btn ghost">Download QR</button>
+          <button id="shareNative" class="btn ghost hidden">Share…</button>
+        </div>
+        <textarea id="shareLink" class="link-box" readonly rows="2"></textarea>
+      </div>
+    </section>
+
+    <!-- ============ MATCH ============ -->
+    <section id="match" class="panel">
+      <div class="card">
+        <h2>Swap match</h2>
+        <p class="muted">
+          Scanned a friend's QR? It opens here automatically. Or paste their link below.
+        </p>
+        <div class="field">
+          <input id="friendLink" type="text" placeholder="Paste a friend's swap link…" />
+          <button id="loadFriend" class="btn">Match</button>
+        </div>
+        <div id="matchResult"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Works offline · data stays on your device · no account needed</span>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="qrcode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

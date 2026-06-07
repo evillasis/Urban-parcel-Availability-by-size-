@@ -1,0 +1,12 @@
+{
+  "name": "panini-stamp-swap",
+  "version": "1.0.0",
+  "description": "No-backend Panini sticker collection tracker with QR-code swap sharing.",
+  "private": true,
+  "scripts": {
+    "test": "node test/qrcode.test.js",
+    "test:e2e": "node test/e2e.test.js",
+    "start": "http-server -p 8099 -c-1"
+  },
+  "license": "MIT"
+}
