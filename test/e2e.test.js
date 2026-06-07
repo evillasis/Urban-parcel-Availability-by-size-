@@ -1,7 +1,10 @@
 /* End-to-end browser test using Playwright (headless Chromium).
- * Drives the real app: build a collection, generate the QR + link, then open
- * the link as a "friend" and confirm the swap match is computed correctly.
+ * Drives the real World Cup album: build a collection, generate the QR + link,
+ * then open the link as a "friend" and confirm the by-player swap match.
  * Run:  node test/e2e.test.js
+ *
+ * Album indices used (from data.js, Argentina is the first team):
+ *   0 = Emiliano Martínez, 2 = Cristian Romero, 5 = Rodrigo De Paul, 9 = Lionel Messi
  */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const BASE = 'http://127.0.0.1:8099/index.html';
@@ -12,97 +15,76 @@ function ok(cond, msg) {
   if (!cond) failures++;
 }
 
+async function setSwap(page, idx) { // need -> have -> swap
+  await page.click(`[data-index="${idx}"]`);
+  await page.click(`[data-index="${idx}"]`);
+}
+
 (async () => {
   const browser = await chromium.launch();
 
-  // ---- User A builds a collection -----------------------------------------
+  // ---- User A (Alex) -------------------------------------------------------
   const a = await browser.newContext();
   const pageA = await a.newPage();
   await pageA.goto(BASE);
   await pageA.evaluate(() => localStorage.clear());
   await pageA.reload();
-
   await pageA.fill('#albumName', 'Alex');
-  await pageA.fill('#albumTotal', '20');
-  await pageA.dispatchEvent('#albumTotal', 'change');
-  await pageA.waitForTimeout(100);
+  await setSwap(pageA, 0);   // Martínez -> double
+  await setSwap(pageA, 9);   // Messi -> double
+  await pageA.click('[data-index="2"]'); // Romero -> have
 
-  // Alex: make #1 and #2 doubles (swap), leave #5 as need.
-  // click cycles need->have->swap, so click #1 twice, #2 twice.
-  await pageA.click('[data-index="0"]');
-  await pageA.click('[data-index="0"]'); // -> swap
-  await pageA.click('[data-index="1"]');
-  await pageA.click('[data-index="1"]'); // -> swap
-  // mark #5 as have (single) so it's not a need
-  await pageA.click('[data-index="4"]'); // -> have
-
-  const aStates = await pageA.$$eval('.cell', cells =>
-    cells.slice(0, 6).map(c => c.className));
-  ok(aStates[0].includes('swap'), 'Alex #1 is swap');
-  ok(aStates[1].includes('swap'), 'Alex #2 is swap');
-  ok(aStates[4].includes('have'), 'Alex #5 is have');
+  const cls0 = await pageA.$eval('[data-index="0"]', c => c.className);
+  const cls9 = await pageA.$eval('[data-index="9"]', c => c.className);
+  const cls2 = await pageA.$eval('[data-index="2"]', c => c.className);
+  ok(cls0.includes('swap'), 'Alex has Martínez as a double');
+  ok(cls9.includes('swap'), 'Alex has Messi as a double');
+  ok(cls2.includes('have'), 'Alex has Romero (single)');
 
   await pageA.click('.tab[data-tab="share"]');
   await pageA.waitForTimeout(150);
-
-  const canvasExists = await pageA.$('#qrWrap canvas');
-  ok(!!canvasExists, 'QR canvas rendered');
-
-  // Confirm the canvas actually has dark pixels (not blank).
+  ok(!!(await pageA.$('#qrWrap canvas')), 'QR canvas rendered');
   const darkPixels = await pageA.evaluate(() => {
     const c = document.querySelector('#qrWrap canvas');
-    const ctx = c.getContext('2d');
-    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     let dark = 0;
     for (let i = 0; i < d.length; i += 4) if (d[i] < 128) dark++;
     return dark;
   });
-  ok(darkPixels > 500, 'QR canvas has dark modules (' + darkPixels + ' px)');
-
+  ok(darkPixels > 500, 'QR has dark modules (' + darkPixels + ' px)');
   const link = await pageA.inputValue('#shareLink');
   ok(link.includes('#m='), 'share link contains payload');
 
-  // ---- User B opens Alex's link -------------------------------------------
+  // ---- User B (Bob) opens Alex's link --------------------------------------
   const b = await browser.newContext();
   const pageB = await b.newPage();
   await pageB.goto(BASE);
   await pageB.evaluate(() => localStorage.clear());
   await pageB.reload();
-
-  // Bob: 20 stickers. Bob NEEDS #1 (default need). Bob has a double of #5 (swap).
   await pageB.fill('#albumName', 'Bob');
-  await pageB.fill('#albumTotal', '20');
-  await pageB.dispatchEvent('#albumTotal', 'change');
-  await pageB.waitForTimeout(100);
-  // #1 stays need (good — Alex can give). #5 -> swap (Bob double; Alex needs? Alex has #5, so no).
-  await pageB.click('[data-index="4"]');
-  await pageB.click('[data-index="4"]'); // #5 -> swap
-  // Make Bob need #2 as well (default need) and have a double of something Alex needs:
-  // Alex needs #3,#4,#6.. (default need). Give Bob a double of #3.
-  await pageB.click('[data-index="2"]');
-  await pageB.click('[data-index="2"]'); // #3 -> swap
+  await setSwap(pageB, 5);   // De Paul -> double (Alex needs it)
 
-  // Now open Alex's link as the incoming hash.
   const hash = link.substring(link.indexOf('#'));
   await pageB.evaluate(h => { location.hash = h; }, hash);
   await pageB.waitForTimeout(200);
 
-  // Match tab should be active and results present.
   const matchHtml = await pageB.innerHTML('#matchResult');
-  // Alex can give Bob: Alex swaps {1,2} ∩ Bob needs. Bob needs #1 and #2 (default). -> {1,2}
-  ok(/can give you[\s\S]*#1/.test(matchHtml) || matchHtml.includes('#1'),
-     'Bob sees Alex can give #1');
-  ok(matchHtml.includes('#2'), 'Bob sees Alex can give #2');
-  // Bob can give Alex: Bob swaps {3,5} ∩ Alex needs. Alex needs #3 (yes), #5 (no, has it). -> {3}
-  ok(/give Alex[\s\S]*#3/.test(matchHtml) || matchHtml.includes('#3'),
-     'Bob can give Alex #3');
-  ok(!matchHtml.includes('#5'), 'Bob does NOT offer #5 (Alex already has it)');
-
-  // The two-way swap banner should appear.
+  ok(/can give you/.test(matchHtml), 'shows "Alex can give you" block');
+  ok(matchHtml.includes('Emiliano Martínez'), 'Alex offers Martínez to Bob');
+  ok(matchHtml.includes('Lionel Messi'), 'Alex offers Messi to Bob');
+  ok(/give Alex/.test(matchHtml), 'shows "You can give Alex" block');
+  ok(matchHtml.includes('Rodrigo De Paul'), 'Bob can give Alex De Paul');
+  ok(!matchHtml.includes('Cristian Romero'), 'Romero not offered (Alex already has him)');
   ok(/straight swap/.test(matchHtml), 'two-way swap banner shown');
 
-  await browser.close();
+  // ---- Search filter -------------------------------------------------------
+  await pageB.click('.tab[data-tab="collection"]');
+  await pageB.fill('#search', 'messi');
+  await pageB.waitForTimeout(100);
+  const visible = await pageB.$$eval('.pcell:not(.hidden)', els => els.map(e => e.textContent));
+  ok(visible.length === 1 && visible[0].includes('Messi'), 'search filters to Messi only');
 
+  await browser.close();
   console.log('');
   if (failures === 0) { console.log('E2E PASSED'); process.exit(0); }
   else { console.log(failures + ' E2E CHECK(S) FAILED'); process.exit(1); }

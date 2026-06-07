@@ -10,7 +10,9 @@ instantly shows a two-way swap match against *their* album.
 
 ## How it works
 
-Every sticker number has one of three states:
+The album is organised by **national team**, each with its own **player
+stickers** (just like a real World Cup album). Every sticker has one of three
+states:
 
 | State | Meaning |
 |-------|---------|
@@ -18,7 +20,17 @@ Every sticker number has one of three states:
 | 🟢 **Got it** | You have exactly one |
 | 🟡 **Double** | You have a spare to swap |
 
-Tap a number to cycle through the states. Your progress saves automatically.
+Tap a player to cycle through the states. Each team shows its own completion
+count, and a search box filters by player or country. Your progress saves
+automatically.
+
+### The teams & players
+
+The checklist lives in [`data.js`](data.js) — a curated **starter** set of World
+Cup nations and well-known internationals (it is *not* the official licensed
+sticker list). Edit the teams and players however you like; as long as two
+people use the same dataset (same `id` and order), their swaps line up. Matches
+are shown by player name, e.g. *“🇦🇷 Lionel Messi”*.
 
 ### Sharing via QR
 
@@ -88,5 +100,6 @@ decoder (which isn't available offline):
 | `index.html` | App shell and layout |
 | `styles.css` | Styling (mobile-first, dark) |
 | `app.js` | Collection state, payload codec, matching, QR rendering |
+| `data.js` | World Cup album checklist (teams + players) — editable |
 | `qrcode.js` | Dependency-free QR Code encoder |
 | `test/` | Encoder + end-to-end tests |

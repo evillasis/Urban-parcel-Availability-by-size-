@@ -29,31 +29,24 @@
           <label for="albumName">Your name / handle</label>
           <input id="albumName" type="text" maxlength="40" placeholder="e.g. Alex" />
         </div>
-        <div class="field">
-          <label for="albumTitle">Album</label>
-          <input id="albumTitle" type="text" maxlength="40" placeholder="e.g. World Cup 2026" />
-        </div>
-        <div class="field narrow">
-          <label for="albumTotal">Stickers in album</label>
-          <input id="albumTotal" type="number" min="1" max="2000" value="100" />
-        </div>
+        <div class="album-label" id="albumLabel"></div>
       </div>
 
       <div class="legend">
         <span><i class="swatch s-need"></i> Need it</span>
         <span><i class="swatch s-have"></i> Got it</span>
         <span><i class="swatch s-swap"></i> Double (swap)</span>
-        <span class="hint">Tap a number to cycle its status.</span>
+        <span class="hint">Tap a player to cycle its status.</span>
       </div>
 
       <div class="stats" id="stats"></div>
 
       <div class="toolbar">
-        <input id="jumpTo" type="number" min="1" placeholder="Jump to #" />
-        <button id="markAllNeed" class="btn ghost">Reset all to “Need”</button>
+        <input id="search" type="search" placeholder="🔍 Search player or country…" />
+        <button id="markAllNeed" class="btn ghost">Reset album</button>
       </div>
 
-      <div id="grid" class="grid" aria-label="Sticker grid"></div>
+      <div id="grid" class="teams" aria-label="Sticker album"></div>
     </section>
 
     <!-- ============ SHARE ============ -->
@@ -95,6 +88,7 @@
   <div id="toast" class="toast"></div>
 
   <script src="qrcode.js"></script>
+  <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
